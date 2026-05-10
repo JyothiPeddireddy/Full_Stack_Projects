@@ -1,0 +1,728 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Pricing Page Specific Styles */
+    .pricing-page {
+        padding: 60px 0;
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    }
+    
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+    
+    .pricing-badge {
+        display: inline-block;
+        background: rgba(56, 189, 248, 0.15);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 14px;
+        color: #38bdf8;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+    
+    .pricing-title {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #ffffff, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .pricing-subtitle {
+        font-size: 18px;
+        color: #94a3b8;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    /* Toggle Switch */
+    .billing-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 50px;
+    }
+    
+    .toggle-label {
+        color: #94a3b8;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    
+    .toggle-label.active {
+        color: #38bdf8;
+    }
+    
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+    }
+    
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        border-radius: 30px;
+        transition: 0.3s;
+    }
+    
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+    
+    input:checked + .toggle-slider:before {
+        transform: translateX(30px);
+    }
+    
+    .save-badge {
+        background: linear-gradient(135deg, #10b981, #059669);
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 12px;
+        margin-left: 10px;
+        color: white;
+    }
+    
+    /* Pricing Cards */
+    .pricing-cards {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-bottom: 80px;
+    }
+    
+    .pricing-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        width: 350px;
+        padding: 40px 30px;
+        transition: all 0.4s ease;
+        position: relative;
+        border: 1px solid rgba(56, 189, 248, 0.1);
+    }
+    
+    .pricing-card:hover {
+        transform: translateY(-15px);
+        border-color: rgba(56, 189, 248, 0.3);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .premium-card {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(139, 92, 246, 0.1));
+        border: 2px solid #8b5cf6;
+        transform: scale(1.02);
+    }
+    
+    .premium-card:hover {
+        transform: scale(1.02) translateY(-15px);
+        box-shadow: 0 20px 50px rgba(139, 92, 246, 0.3);
+    }
+    
+    .popular-badge {
+        position: absolute;
+        top: -12px;
+        right: 20px;
+        background: linear-gradient(135deg, #f59e0b, #ea580c);
+        padding: 6px 18px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        color: white;
+        letter-spacing: 1px;
+    }
+    
+    .plan-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+    }
+    
+    .plan-name {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .price-container {
+        margin-bottom: 25px;
+    }
+    
+    .price {
+        font-size: 48px;
+        font-weight: 800;
+        color: #38bdf8;
+    }
+    
+    .price-period {
+        font-size: 14px;
+        color: #94a3b8;
+        margin-left: 5px;
+    }
+    
+    .price-small {
+        font-size: 20px;
+        color: #94a3b8;
+    }
+    
+    .yearly-price {
+        display: none;
+    }
+    
+    .price-description {
+        font-size: 14px;
+        color: #64748b;
+        margin-top: 8px;
+    }
+    
+    .features-list {
+        list-style: none;
+        margin: 30px 0;
+        text-align: left;
+    }
+    
+    .features-list li {
+        padding: 12px 0;
+        color: #cbd5e1;
+        font-size: 14px;
+        border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .features-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .feature-check {
+        color: #10b981;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    
+    .feature-x {
+        color: #ef4444;
+        font-size: 18px;
+    }
+    
+    .plan-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+    
+    .free-btn {
+        background: rgba(59, 130, 246, 0.2);
+        color: #38bdf8;
+        border: 1px solid #38bdf8;
+    }
+    
+    .free-btn:hover {
+        background: #38bdf8;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .upgrade-btn {
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        color: white;
+    }
+    
+    .upgrade-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(139, 92, 246, 0.4);
+    }
+    
+    .current-plan-btn {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        cursor: default;
+    }
+    
+    .enterprise-btn {
+        background: rgba(139, 92, 246, 0.2);
+        color: #a78bfa;
+        border: 1px solid #a78bfa;
+    }
+    
+    .enterprise-btn:hover {
+        background: #8b5cf6;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    /* Comparison Table */
+    .comparison-section {
+        margin: 60px 0;
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 30px;
+        padding: 40px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .comparison-title {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, #fff, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .comparison-table {
+        overflow-x: auto;
+    }
+    
+    .comparison-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .comparison-table th {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        padding: 18px;
+        text-align: center;
+        font-weight: 600;
+        color: #38bdf8;
+        font-size: 16px;
+    }
+    
+    .comparison-table td {
+        padding: 15px;
+        text-align: center;
+        border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+        color: #cbd5e1;
+    }
+    
+    .comparison-table td:first-child {
+        text-align: left;
+        font-weight: 600;
+        color: white;
+    }
+    
+    .highlight {
+        color: #f59e0b;
+        font-weight: 700;
+    }
+    
+    /* FAQ Section */
+    .faq-section {
+        margin-top: 60px;
+    }
+    
+    .faq-title {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, #fff, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .faq-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 25px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .faq-item {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(10px);
+        padding: 25px;
+        border-radius: 20px;
+        transition: 0.3s;
+        cursor: pointer;
+        border: 1px solid rgba(56, 189, 248, 0.1);
+    }
+    
+    .faq-item:hover {
+        border-color: #38bdf8;
+        transform: translateY(-5px);
+    }
+    
+    .faq-question {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 18px;
+        font-weight: 600;
+        color: #38bdf8;
+        margin-bottom: 15px;
+    }
+    
+    .faq-icon {
+        font-size: 24px;
+        transition: 0.3s;
+    }
+    
+    .faq-answer {
+        color: #94a3b8;
+        line-height: 1.6;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+    
+    .faq-item.active .faq-answer {
+        max-height: 200px;
+    }
+    
+    .faq-item.active .faq-icon {
+        transform: rotate(45deg);
+    }
+    
+    /* Trust Badges */
+    .trust-badges {
+        text-align: center;
+        margin-top: 60px;
+        padding: 40px;
+        background: rgba(30, 41, 59, 0.4);
+        border-radius: 20px;
+    }
+    
+    .trust-badges p {
+        color: #94a3b8;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .badges-container {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        flex-wrap: wrap;
+    }
+    
+    .badge-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #cbd5e1;
+        font-size: 14px;
+    }
+    
+    @media (max-width: 768px) {
+        .pricing-title { font-size: 32px; }
+        .pricing-card { width: 100%; max-width: 350px; }
+        .premium-card { transform: scale(1); }
+        .premium-card:hover { transform: translateY(-15px); }
+        .faq-grid { grid-template-columns: 1fr; }
+        .comparison-section { padding: 20px; }
+        .comparison-table { font-size: 12px; }
+        .comparison-table td, .comparison-table th { padding: 10px; }
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .pricing-card {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+    
+    .pricing-card:nth-child(1) { animation-delay: 0.1s; }
+    .pricing-card:nth-child(2) { animation-delay: 0.3s; }
+    .pricing-card:nth-child(3) { animation-delay: 0.5s; }
+</style>
+
+<div class="pricing-page">
+    <div class="pricing-header">
+        <div class="pricing-badge">
+            🚀 Simple, Transparent Pricing
+        </div>
+        <h1 class="pricing-title">Choose Your Creative Plan</h1>
+        <p class="pricing-subtitle">Generate unlimited stunning AI images with premium quality</p>
+    </div>
+
+    <!-- Billing Toggle -->
+    <div class="billing-toggle">
+        <span class="toggle-label" id="monthly-label">Monthly</span>
+        <label class="toggle-switch">
+            <input type="checkbox" id="billing-toggle">
+            <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label" id="yearly-label">Yearly <span class="save-badge">Save 20%</span></span>
+    </div>
+
+    <div class="pricing-cards">
+        <!-- FREE PLAN -->
+        <div class="pricing-card">
+            <div class="plan-icon">🆓</div>
+            <h2 class="plan-name">Free</h2>
+            <div class="price-container">
+                <div class="monthly-price">
+                    <span class="price">$0</span>
+                    <span class="price-period">/month</span>
+                </div>
+                <div class="yearly-price">
+                    <span class="price">$0</span>
+                    <span class="price-period">/year</span>
+                </div>
+                <div class="price-description">Perfect for trying out AI art</div>
+            </div>
+            <ul class="features-list">
+                <li><span class="feature-check">✓</span> 5 Free Credits</li>
+                <li><span class="feature-check">✓</span> Basic AI Generation</li>
+                <li><span class="feature-check">✓</span> 8 Art Styles</li>
+                <li><span class="feature-check">✓</span> Standard Quality (512x512)</li>
+                <li><span class="feature-check">✓</span> Download Images</li>
+                <li><span class="feature-x">✗</span> Priority Support</li>
+                <li><span class="feature-x">✗</span> Commercial Usage</li>
+            </ul>
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_premium %}
+                    <button class="plan-btn current-plan-btn" disabled>
+                        ✨ Current Plan
+                    </button>
+                {% else %}
+                    <a href="/dashboard">
+                        <button class="plan-btn free-btn">
+                            Get Started →
+                        </button>
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="/register">
+                    <button class="plan-btn free-btn">
+                        Get Started →
+                    </button>
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- PRO PLAN -->
+        <div class="pricing-card premium-card">
+            <div class="popular-badge">⭐ MOST POPULAR</div>
+            <div class="plan-icon">💎</div>
+            <h2 class="plan-name">Pro</h2>
+            <div class="price-container">
+                <div class="monthly-price">
+                    <span class="price">$9.99</span>
+                    <span class="price-period">/month</span>
+                </div>
+                <div class="yearly-price">
+                    <span class="price">$95.90</span>
+                    <span class="price-period">/year</span>
+                    <div class="price-description">Save $23.98 annually</div>
+                </div>
+            </div>
+            <ul class="features-list">
+                <li><span class="feature-check">✓</span> <strong>Unlimited</strong> AI Images</li>
+                <li><span class="feature-check">✓</span> Priority Generation Speed</li>
+                <li><span class="feature-check">✓</span> All Premium Styles</li>
+                <li><span class="feature-check">✓</span> HD Quality (1024x1024)</li>
+                <li><span class="feature-check">✓</span> Download & Share</li>
+                <li><span class="feature-check">✓</span> 24/7 Priority Support</li>
+                <li><span class="feature-check">✓</span> Commercial Usage Rights</li>
+                <li><span class="feature-check">✓</span> No Watermark</li>
+            </ul>
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_premium %}
+                    <button class="plan-btn current-plan-btn" disabled>
+                        ✨ Active Plan
+                    </button>
+                {% else %}
+                    <a href="/buy-premium">
+                        <button class="plan-btn upgrade-btn">
+                            Upgrade Now 🚀
+                        </button>
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="/register">
+                    <button class="plan-btn upgrade-btn">
+                        Start Free Trial
+                    </button>
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- ENTERPRISE PLAN -->
+        <div class="pricing-card">
+            <div class="plan-icon">🏢</div>
+            <h2 class="plan-name">Enterprise</h2>
+            <div class="price-container">
+                <div class="price">Custom</div>
+                <div class="price-description">Tailored for your needs</div>
+            </div>
+            <ul class="features-list">
+                <li><span class="feature-check">✓</span> Everything in Pro</li>
+                <li><span class="feature-check">✓</span> Custom AI Models</li>
+                <li><span class="feature-check">✓</span> API Access</li>
+                <li><span class="feature-check">✓</span> Dedicated Support Team</li>
+                <li><span class="feature-check">✓</span> SLA Guarantee</li>
+                <li><span class="feature-check">✓</span> Team Collaboration</li>
+                <li><span class="feature-check">✓</span> White-label Option</li>
+                <li><span class="feature-check">✓</span> On-premise Deployment</li>
+            </ul>
+            <a href="/contact">
+                <button class="plan-btn enterprise-btn">
+                    Contact Sales →
+                </button>
+            </a>
+        </div>
+    </div>
+
+    <!-- Trust Badges -->
+    <div class="trust-badges">
+        <p>Trusted by 10,000+ creators worldwide</p>
+        <div class="badges-container">
+            <div class="badge-item">🔒 256-bit SSL Secure</div>
+            <div class="badge-item">💳 All Major Cards</div>
+            <div class="badge-item">🔄 Cancel Anytime</div>
+            <div class="badge-item">⭐ 4.9/5 Rating</div>
+        </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="comparison-section">
+        <h2 class="comparison-title">Compare All Features</h2>
+        <div class="comparison-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Free</th>
+                        <th>Pro</th>
+                        <th>Enterprise</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Monthly Credits</td><td>5 credits</td><td class="highlight">Unlimited</td><td class="highlight">Unlimited</td></tr>
+                    <tr><td>Image Quality</td><td>512x512</td><td class="highlight">1024x1024 HD</td><td class="highlight">4K Ultra HD</td></tr>
+                    <tr><td>Art Styles</td><td>8 styles</td><td class="highlight">20+ styles</td><td class="highlight">50+ custom styles</td></tr>
+                    <tr><td>Generation Speed</td><td>Standard</td><td class="highlight">Priority</td><td class="highlight">Instant</td></tr>
+                    <tr><td>Commercial Usage</td><td>❌</td><td class="highlight">✅</td><td class="highlight">✅</td></tr>
+                    <tr><td>API Access</td><td>❌</td><td>❌</td><td class="highlight">✅</td></tr>
+                    <tr><td>Priority Support</td><td>❌</td><td class="highlight">✅ 24/7</td><td class="highlight">✅ Dedicated</td></tr>
+                    <tr><td>Team Members</td><td>1</td><td>Up to 5</td><td class="highlight">Unlimited</td></tr>
+                    <tr><td>Watermark Free</td><td>❌</td><td class="highlight">✅</td><td class="highlight">✅</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section">
+        <h2 class="faq-title">Frequently Asked Questions</h2>
+        <div class="faq-grid">
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">
+                    What happens when I run out of credits?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">Free users get 5 initial credits. Once used, you can upgrade to Pro for unlimited generations or purchase additional credit packs starting at $4.99.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">
+                    Can I cancel my subscription anytime?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">Yes! You can cancel your Pro subscription at any time from your dashboard. You'll keep all benefits until the end of your billing period. No questions asked.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">
+                    Do I own the images I generate?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">Absolutely! All images generated are yours to use commercially or personally. Pro and Enterprise plans include full commercial rights with no restrictions.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">
+                    What payment methods do you accept?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">We accept all major credit cards (Visa, Mastercard, American Express), PayPal, and cryptocurrency for Enterprise plans. All payments are securely processed.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">
+                    Is there a money-back guarantee?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">Yes! All Pro plans come with a 14-day money-back guarantee. If you're not satisfied, we'll refund your full payment.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">
+                    Can I upgrade or downgrade my plan?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">Absolutely! You can upgrade or downgrade your plan at any time from your dashboard. Changes take effect immediately and are prorated.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Billing toggle functionality
+    const toggle = document.getElementById('billing-toggle');
+    const monthlyPrices = document.querySelectorAll('.monthly-price');
+    const yearlyPrices = document.querySelectorAll('.yearly-price');
+    const monthlyLabel = document.getElementById('monthly-label');
+    const yearlyLabel = document.getElementById('yearly-label');
+    
+    function updatePrices() {
+        if (toggle.checked) {
+            monthlyPrices.forEach(p => p.style.display = 'none');
+            yearlyPrices.forEach(p => p.style.display = 'block');
+            monthlyLabel.classList.remove('active');
+            yearlyLabel.classList.add('active');
+        } else {
+            monthlyPrices.forEach(p => p.style.display = 'block');
+            yearlyPrices.forEach(p => p.style.display = 'none');
+            monthlyLabel.classList.add('active');
+            yearlyLabel.classList.remove('active');
+        }
+    }
+    
+    if (toggle) {
+        toggle.addEventListener('change', updatePrices);
+        updatePrices();
+    }
+</script>
+
+{% endblock %}

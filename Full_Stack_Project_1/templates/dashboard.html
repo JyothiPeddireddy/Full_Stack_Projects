@@ -1,0 +1,732 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Dashboard Styles */
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
+    .dashboard-header h2 {
+        font-size: 28px;
+        background: linear-gradient(135deg, #fff, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .credits-card {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        padding: 12px 24px;
+        border-radius: 50px;
+        box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+    }
+    
+    .credits-label {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+    
+    .credits-value {
+        font-size: 28px;
+        font-weight: 700;
+        margin-left: 10px;
+    }
+    
+    /* Form Box */
+    .form-box {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    
+    .form-box textarea {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        background: #1e293b;
+        color: white;
+        font-size: 16px;
+        font-family: 'Poppins', sans-serif;
+        resize: vertical;
+        margin-bottom: 20px;
+    }
+    
+    .form-box textarea:focus {
+        outline: none;
+        border-color: #38bdf8;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .form-box select {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        background: #1e293b;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    
+    .size-selector {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        background: #1e293b;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    
+    .generate-btn {
+        flex: 1;
+        padding: 12px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    
+    .generate-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+    }
+    
+    .size-info {
+        margin-top: 15px;
+        padding: 12px;
+        background: rgba(56, 189, 248, 0.1);
+        border-radius: 10px;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+    
+    /* Result Box */
+    .result-box {
+        text-align: center;
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    
+    .result-box h3 {
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+    
+    .image-preview {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+    }
+    
+    .image-preview img {
+        max-width: 100%;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .image-info {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .download-btn, .copy-btn, .share-btn {
+        padding: 12px 30px;
+        border-radius: 40px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        border: none;
+    }
+    
+    .download-btn {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+    }
+    
+    .copy-btn {
+        background: #10b981;
+        color: white;
+    }
+    
+    .share-btn {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .download-btn:hover, .copy-btn:hover, .share-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    /* Horizontal Scrolling Gallery */
+    .history-section {
+        margin-top: 50px;
+    }
+    
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .history-header h3 {
+        font-size: 28px;
+        background: linear-gradient(135deg, #fff, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .gallery-controls {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .scroll-btn {
+        background: rgba(56, 189, 248, 0.2);
+        border: 1px solid #38bdf8;
+        color: #38bdf8;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 20px;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .scroll-btn:hover {
+        background: #38bdf8;
+        color: white;
+        transform: scale(1.05);
+    }
+    
+    .horizontal-scroll {
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        padding: 20px 0;
+        scroll-behavior: smooth;
+        cursor: grab;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .horizontal-scroll:active {
+        cursor: grabbing;
+    }
+    
+    .horizontal-scroll::-webkit-scrollbar {
+        height: 8px;
+    }
+    
+    .horizontal-scroll::-webkit-scrollbar-track {
+        background: rgba(30, 41, 59, 0.5);
+        border-radius: 10px;
+    }
+    
+    .horizontal-scroll::-webkit-scrollbar-thumb {
+        background: #38bdf8;
+        border-radius: 10px;
+    }
+    
+    .image-card-horizontal {
+        display: inline-block;
+        width: 280px;
+        margin-right: 20px;
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 12px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        vertical-align: top;
+        white-space: normal;
+    }
+    
+    .image-card-horizontal:hover {
+        transform: translateY(-5px);
+        border-color: #38bdf8;
+        box-shadow: 0 10px 25px rgba(56, 189, 248, 0.2);
+    }
+    
+    .image-card-horizontal img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    
+    .image-card-horizontal img:hover {
+        opacity: 0.9;
+    }
+    
+    .prompt-text {
+        color: #cbd5e1;
+        font-size: 12px;
+        margin: 10px 0;
+        line-height: 1.4;
+        white-space: normal;
+        word-break: break-word;
+    }
+    
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .size-badge {
+        font-size: 10px;
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.1);
+        padding: 3px 8px;
+        border-radius: 12px;
+    }
+    
+    .download-btn-small {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 11px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    
+    .download-btn-small:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+    
+    .empty-gallery {
+        text-align: center;
+        padding: 60px;
+        color: #94a3b8;
+        background: rgba(30, 41, 59, 0.5);
+        border-radius: 20px;
+    }
+    
+    .error-box, .notice-box {
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .error-box {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid #ef4444;
+        color: #f87171;
+    }
+    
+    .premium-notice {
+        background: rgba(245, 158, 11, 0.1);
+        border-color: #f59e0b;
+    }
+    
+    .premium-btn {
+        background: linear-gradient(135deg, #f59e0b, #ea580c);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 30px;
+        margin-top: 10px;
+        cursor: pointer;
+    }
+    
+    /* Modal for full image view */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(10px);
+    }
+    
+    .modal-content {
+        margin: auto;
+        display: block;
+        max-width: 90%;
+        max-height: 80vh;
+        margin-top: 50px;
+        border-radius: 15px;
+    }
+    
+    .close-modal {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #fff;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    
+    .close-modal:hover {
+        color: #38bdf8;
+    }
+    
+    .modal-caption {
+        text-align: center;
+        color: #fff;
+        padding: 15px;
+        font-size: 16px;
+    }
+    
+    @media (max-width: 768px) {
+        .form-row {
+            flex-direction: column;
+        }
+        .image-card-horizontal {
+            width: 240px;
+        }
+        .image-card-horizontal img {
+            height: 200px;
+        }
+        .history-header h3 {
+            font-size: 22px;
+        }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    
+    .result-box {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .notification {
+        animation: slideIn 0.3s ease;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h2>🌈 AI Image Studio</h2>
+        <div class="credits-card">
+            <span class="credits-label">Available Credits</span>
+            <span class="credits-value">{{ credits }}</span>
+        </div>
+    </div>
+    
+    {% if not is_premium and credits <= 0 %}
+    <div class="notice-box premium-notice">
+        <h3>🚀 Free Credits Finished</h3>
+        <p>Upgrade to Premium for unlimited AI image generation + premium styles!</p>
+        <a href="/pricing"><button class="premium-btn">Upgrade Now 💎</button></a>
+    </div>
+    {% endif %}
+    
+    <form method="POST" class="form-box">
+        <textarea name="prompt" placeholder="Describe your dream image... (e.g., 'a majestic dragon flying over a futuristic city at sunset')" required {% if credits <= 0 and not is_premium %}disabled{% endif %}></textarea>
+        
+        <div class="form-row">
+            <select name="style" {% if credits <= 0 and not is_premium %}disabled{% endif %}>
+                <option value="realistic">🎨 Realistic</option>
+                <option value="anime">🇯🇵 Anime</option>
+                <option value="fantasy">🐉 Fantasy</option>
+                <option value="cyberpunk">🤖 Cyberpunk</option>
+                <option value="cartoon">😊 Cartoon</option>
+                <option value="oil painting">🖌️ Oil Painting</option>
+                <option value="pixel art">👾 Pixel Art</option>
+                <option value="3d">🎮 3D Art</option>
+            </select>
+            
+            <select name="image_size" class="size-selector" {% if credits <= 0 and not is_premium %}disabled{% endif %}>
+                <option value="512x512">📐 Small (512x512) - 1 credit</option>
+                <option value="768x768" {% if is_premium %}selected{% endif %}>📐 Medium (768x768) - 2 credits</option>
+                <option value="1024x1024" {% if is_premium %}selected{% endif %}>📐 Large (1024x1024) - 3 credits</option>
+                <option value="1024x1536">📐 Portrait (1024x1536) - 4 credits</option>
+                <option value="1536x1024">📐 Landscape (1536x1024) - 4 credits</option>
+                {% if is_premium %}
+                <option value="2048x2048">📐 Ultra HD (2048x2048) - 5 credits</option>
+                {% endif %}
+            </select>
+            
+            <button type="submit" class="generate-btn" {% if credits <= 0 and not is_premium %}disabled{% endif %}>
+                ✨ Generate Image
+            </button>
+        </div>
+        
+        <div class="size-info">
+            💡 <strong>Size Guide:</strong> Larger sizes = Better quality but consume more credits. Premium users get priority access to all sizes!
+        </div>
+    </form>
+    
+    {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+    {% endif %}
+    
+    {% if image_url %}
+    <div class="result-box">
+        <h3>🖼️ Your Generated Image</h3>
+        <div class="image-preview">
+            <img src="{{ image_url }}" alt="Generated Image" id="generated-image">
+            <div class="image-info">
+                <p><strong>Size:</strong> {{ image_size if image_size else "512x512" }}</p>
+                <p><strong>Style:</strong> {{ style_used if style_used else "Realistic" }}</p>
+                <p><strong>Credits Used:</strong> {{ credits_used if credits_used else "1" }}</p>
+            </div>
+        </div>
+        <div class="button-group">
+            <a href="{{ image_url }}" download="ai-generated-image.png">
+                <button class="download-btn">📥 Download Image</button>
+            </a>
+            <button class="copy-btn" onclick="copyImageToClipboard()">📋 Copy to Clipboard</button>
+            <button class="share-btn" onclick="shareImage()">🔗 Share</button>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Horizontal Scrolling Gallery -->
+    <div class="history-section">
+        <div class="history-header">
+            <h3>📸 Your Previous Images</h3>
+            <div class="gallery-controls">
+                <button class="scroll-btn" onclick="scrollGallery('left')">←</button>
+                <button class="scroll-btn" onclick="scrollGallery('right')">→</button>
+            </div>
+        </div>
+        
+        {% if images|length == 0 %}
+            <div class="empty-gallery">
+                <p>🎨 No images generated yet. Start creating above!</p>
+                <p style="font-size: 14px; margin-top: 10px;">Try a prompt like "A beautiful sunset over mountains"</p>
+            </div>
+        {% else %}
+            <div class="horizontal-scroll" id="imageGallery">
+                {% for img in images %}
+                    <div class="image-card-horizontal">
+                        <img src="{{ img.image_url }}" alt="Generated image" onclick="openModal('{{ img.image_url }}', '{{ img.prompt }}')" loading="lazy">
+                        <p class="prompt-text">{{ img.prompt[:80] }}{% if img.prompt|length > 80 %}...{% endif %}</p>
+                        <div class="card-footer">
+                            <span class="size-badge">📏 {{ img.image_size if img.image_size else "512x512" }}</span>
+                            <a href="{{ img.image_url }}" download="ai-image-{{ img.id }}.png">
+                                <button class="download-btn-small">💾 Download</button>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal for full image view -->
+<div id="imageModal" class="modal" onclick="closeModal()">
+    <span class="close-modal">&times;</span>
+    <img class="modal-content" id="modalImage">
+    <div class="modal-caption" id="modalCaption"></div>
+</div>
+
+<script>
+    // Horizontal scroll with drag and buttons
+    const gallery = document.getElementById('imageGallery');
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+    
+    if (gallery) {
+        gallery.addEventListener('mousedown', (e) => {
+            isDown = true;
+            gallery.style.cursor = 'grabbing';
+            startX = e.pageX - gallery.offsetLeft;
+            scrollLeft = gallery.scrollLeft;
+        });
+        
+        gallery.addEventListener('mouseleave', () => {
+            isDown = false;
+            gallery.style.cursor = 'grab';
+        });
+        
+        gallery.addEventListener('mouseup', () => {
+            isDown = false;
+            gallery.style.cursor = 'grab';
+        });
+        
+        gallery.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - gallery.offsetLeft;
+            const walk = (x - startX) * 2;
+            gallery.scrollLeft = scrollLeft - walk;
+        });
+    }
+    
+    function scrollGallery(direction) {
+        if (!gallery) return;
+        const scrollAmount = 320;
+        if (direction === 'left') {
+            gallery.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        } else {
+            gallery.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+    }
+    
+    // Modal functions
+    function openModal(imageUrl, caption) {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const modalCaption = document.getElementById('modalCaption');
+        
+        modal.style.display = 'block';
+        modalImg.src = imageUrl;
+        modalCaption.innerHTML = caption;
+    }
+    
+    function closeModal() {
+        document.getElementById('imageModal').style.display = 'none';
+    }
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+    
+    // Copy image to clipboard
+    async function copyImageToClipboard() {
+        const img = document.getElementById('generated-image');
+        if (!img) return;
+        
+        try {
+            const response = await fetch(img.src);
+            const blob = await response.blob();
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    [blob.type]: blob
+                })
+            ]);
+            showNotification('✅ Image copied to clipboard!', 'success');
+        } catch (err) {
+            console.error('Failed to copy:', err);
+            showNotification('❌ Failed to copy image', 'error');
+        }
+    }
+    
+    // Share image
+    async function shareImage() {
+        const img = document.getElementById('generated-image');
+        if (!img) return;
+        
+        try {
+            const response = await fetch(img.src);
+            const blob = await response.blob();
+            const file = new File([blob], 'ai-generated.png', { type: blob.type });
+            
+            if (navigator.share) {
+                await navigator.share({
+                    title: 'My AI Generated Image',
+                    text: 'Check out this amazing AI-generated image!',
+                    files: [file]
+                });
+                showNotification('✅ Shared successfully!', 'success');
+            } else {
+                showNotification('📱 Share not supported on this browser', 'info');
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error('Failed to share:', err);
+                showNotification('❌ Failed to share', 'error');
+            }
+        }
+    }
+    
+    // Notification system
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification`;
+        notification.innerText = message;
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            z-index: 1001;
+            background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transition = '0.3s';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>
+
+{% endblock %}

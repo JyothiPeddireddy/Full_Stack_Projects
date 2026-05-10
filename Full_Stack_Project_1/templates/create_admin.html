@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>Create New Admin User</h2>
+    
+    <form method="POST" action="/admin/create" class="auth-form">
+        <input type="email" name="email" placeholder="Admin Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Create Admin</button>
+    </form>
+</div>
+{% endblock %}
